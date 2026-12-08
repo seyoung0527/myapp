@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} - {{ app_title }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="app-name" href="/data">{{ app_title }}</a>
+    <nav class="menu">
+      {% for item in menu %}
+      <a href="{{ item.url }}" class="{{ 'active' if item.key == active_menu else '' }}">{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/common.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout">
+  <!-- 왼쪽: 펀드 목록 -->
+  <aside class="side section">
+    <h2>펀드 목록</h2>
+    <div id="fund-list">
+      {% if funds %}
+      <table class="grid">
+        <thead><tr><th>펀드명</th><th>최근 기준일</th><th>상태</th></tr></thead>
+        <tbody>
+          {% for fund in funds %}
+          <tr class="clickable" data-fund-id="{{ fund.id }}">
+            <td>{{ fund.name }}</td><td>{{ fund.latest_base_date }}</td>
+            <td class="{{ 'status-warn' if fund.status == 'warning' else 'status-ok' }}">{{ '경고' if fund.status == 'warning' else '정상' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">아직 업로드된 펀드가 없습니다.<br>오른쪽에서 펀드 엑셀을 올려 주세요.</div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- 오른쪽 위: 업로드 -->
+    <section class="section">
+      <h2>펀드 엑셀 업로드</h2>
+      <div class="row">
+        <label for="base-date">기준일</label>
+        <input type="date" id="base-date">
+      </div>
+      <input type="file" id="file-input" accept=".xlsx" multiple hidden>
+      <div class="dropzone" id="dropzone">펀드 엑셀 파일을 끌어다 놓거나 클릭해 선택하세요 (여러 개 가능)</div>
+      <div class="row">
+        <span id="selected-files" class="hint">선택한 파일 없음</span>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="upload-btn" disabled>업로드</button>
+      </div>
+    </section>
+
+    <!-- 오른쪽 가운데: 검증 결과 -->
+    <section class="section">
+      <h2>검증 결과</h2>
+      <table class="grid">
+        <thead><tr><th>파일명</th><th>펀드명</th><th>결과</th><th>메시지</th></tr></thead>
+        <tbody id="validation-body">
+          <tr><td colspan="4" class="empty">파일을 업로드하면 검증 결과가 여기에 표시됩니다.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 오른쪽 아래: 미리보기 -->
+    <section class="section">
+      <div class="row">
+        <h2 id="preview-title">미리보기</h2>
+        <span class="spacer"></span>
+        <label for="preview-date">기준일</label>
+        <select id="preview-date" disabled><option>저장된 기준일 없음</option></select>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="label">약정총액</div><div class="value" id="card-commitment">-</div></div>
+        <div class="card"><div class="label">누적 출자액</div><div class="value" id="card-contributed">-</div></div>
+        <div class="card"><div class="label">누적 분배액</div><div class="value" id="card-distributed">-</div></div>
+        <div class="card"><div class="label">기준일 평가액</div><div class="value" id="card-nav">-</div></div>
+        <div class="card"><div class="label">펀드 IRR</div><div class="value" id="card-irr">-</div></div>
+      </div>
+      <div id="preview-warnings" class="hint"></div>
+      <table class="grid">
+        <thead>
+          <tr><th>LP명</th><th>약정액</th><th>지분율</th><th>누적 출자액</th><th>누적 분배액</th><th>기준일 평가액</th><th>LP IRR</th></tr>
+        </thead>
+        <tbody id="lp-body">
+          <tr><td colspan="7" class="empty">왼쪽 목록에서 펀드를 선택하세요.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/data.js"></script>
+{% endblock %}

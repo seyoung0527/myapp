@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout">
+  <!-- 왼쪽: 등록된 양식 목록 -->
+  <aside class="side section">
+    <div class="row">
+      <h2>등록된 양식</h2>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="new-form-btn">새 양식 등록</button>
+    </div>
+    <input type="file" id="form-file-input" accept=".xlsx" hidden>
+    <div id="form-list" style="margin-top: 10px;">
+      {% if forms %}
+      <table class="grid">
+        <thead><tr><th>양식 이름</th><th>사용 LP</th><th>연결된 칸</th><th>등록일</th></tr></thead>
+        <tbody>
+          {% for form in forms %}
+          <tr class="clickable" data-form-id="{{ form.id }}">
+            <td>{{ form.name }}</td><td>{{ form.lp_name or "-" }}</td>
+            <td class="num">{{ form.mapping_count }}</td><td>{{ form.created_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">등록된 양식이 없습니다.<br>[새 양식 등록]을 눌러 LP 양식을 올려 주세요.</div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- 오른쪽: 양식 편집 -->
+  <div class="main section">
+    <div class="row">
+      <label for="form-name">양식 이름</label>
+      <input type="text" id="form-name" placeholder="예: 국민연금 분기 요청 양식" disabled>
+      <label for="form-lp">사용 LP</label>
+      <select id="form-lp" disabled>
+        <option value="">선택 안 함</option>
+        {% for lp in lps %}<option value="{{ lp.id }}">{{ lp.name }}</option>{% endfor %}
+      </select>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="save-form-btn" disabled>저장</button>
+      <button class="btn btn-danger" id="delete-form-btn" disabled>삭제</button>
+    </div>
+
+    <div class="editor" style="margin-top: 16px;">
+      <div class="sheet-area">
+        <div class="tabs sheet-tabs" id="sheet-tabs"></div>
+        <div class="sheet-view clickable" id="sheet-view">
+          <div class="empty">[새 양식 등록]으로 엑셀 양식을 올리거나, 왼쪽 목록에서 양식을 선택하세요.</div>
+        </div>
+      </div>
+
+      <div class="cell-panel section">
+        <h2>칸 연결</h2>
+        <div>선택한 칸: <strong id="selected-cell">-</strong></div>
+        <div style="margin: 10px 0;">
+          <select id="field-select" style="width: 100%;">
+            <option value="">데이터 항목 선택</option>
+            {% for group_name, fields in field_groups %}
+            <optgroup label="{{ group_name }}">
+              {% for key, label in fields %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </optgroup>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" id="link-btn" disabled>연결</button>
+          <button class="btn" id="unlink-btn" disabled>연결 해제</button>
+        </div>
+        <h2 style="margin-top: 16px;">연결 목록</h2>
+        <div id="mapping-list" class="hint">연결된 칸이 없습니다.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/forms.js"></script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{
+  "overview_sheet": {
+    "sheet_name": "펀드개요",
+    "label_column": "A",
+    "value_column": "B",
+    "labels": {
+      "fund_code": "펀드코드",
+      "fund_name": "펀드명",
+      "setup_date": "설정일",
+      "maturity_date": "만기일",
+      "total_commitment": "약정총액",
+      "nav": "기준일평가액"
+    }
+  },
+  "commitment_sheet": {
+    "sheet_name": "LP약정",
+    "header_row": 1,
+    "columns": {
+      "lp_name": "LP명",
+      "commitment": "약정액"
+    }
+  },
+  "cash_flow_sheet": {
+    "sheet_name": "현금흐름",
+    "header_row": 1,
+    "columns": {
+      "flow_date": "일자",
+      "lp_name": "LP명",
+      "flow_type": "구분",
+      "amount": "금액"
+    },
+    "flow_type_labels": {
+      "contribution": "출자",
+      "distribution": "분배"
+    }
+  },
+  "commitment_tolerance_won": 1
+}
