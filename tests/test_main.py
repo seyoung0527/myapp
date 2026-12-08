@@ -55,7 +55,7 @@ def test_upload_saves_and_asks_before_overwrite(client):
 
 
 def test_upload_with_error_is_not_saved(client):
-    bad = make_fund_workbook(commitments=[("국민연금", 1), ("교직원공제회", 1)])
+    bad = make_fund_workbook(commitments=[("소나무연금기금", 1), ("은빛공제회", 1)])
     result = upload_fund(client, content=bad)[0]
     assert result["status"] == "error"
     assert client.get("/api/funds").json() == []
@@ -67,7 +67,7 @@ def test_summary_calculates_metrics(client):
     summary = client.get(f"/api/funds/{fund_id}/summary", params={"base_date": "2024-12-31"}).json()
     assert summary["fund"]["contributed"] == 500_000_000
     assert summary["fund"]["distributed"] == 100_000_000
-    lp = next(x for x in summary["lps"] if x["lp_name"] == "국민연금")
+    lp = next(x for x in summary["lps"] if x["lp_name"] == "소나무연금기금")
     assert lp["nav"] == 660_000_000
     assert lp["irr"] > 0
 
@@ -106,13 +106,13 @@ def test_missing_template_file_gives_clear_message(client, data_dir):
 def test_lp_not_in_snapshot_is_error(client):
     upload_fund(client)
     upload_fund(client, base_date="2025-03-31", content=make_fund_workbook(
-        commitments=[("국민연금", 600_000_000), ("산업은행", 400_000_000)],
-        flows=[(date(2023, 1, 2), "산업은행", "출자", 1000)]))
+        commitments=[("소나무연금기금", 600_000_000), ("참새투자조합", 400_000_000)],
+        flows=[(date(2023, 1, 2), "참새투자조합", "출자", 1000)]))
     fund_id = client.get("/api/funds").json()[0]["id"]
     lps = {lp["name"]: lp["id"] for lp in client.get(f"/api/funds/{fund_id}/options").json()["lps"]}
     template_id = register_template(
         client, [{"sheet_name": "요청자료", "cell_address": "B3", "field_key": "fund_name"}]).json()["id"]
-    choice = {"fund_id": fund_id, "lp_id": lps["산업은행"], "base_date": "2024-12-31", "template_id": template_id}
+    choice = {"fund_id": fund_id, "lp_id": lps["참새투자조합"], "base_date": "2024-12-31", "template_id": template_id}
     response = client.post("/api/generate/preview", json=choice)
     assert response.status_code == 400
     assert response.json()["detail"] == "선택한 기준일 데이터에 해당 LP가 없습니다."
@@ -124,7 +124,7 @@ def test_preview_download_and_history(client):
     upload_fund(client)
     fund_id = client.get("/api/funds").json()[0]["id"]
     lps = client.get(f"/api/funds/{fund_id}/options").json()["lps"]
-    lp_id = next(lp["id"] for lp in lps if lp["name"] == "국민연금")
+    lp_id = next(lp["id"] for lp in lps if lp["name"] == "소나무연금기금")
     template_id = register_template(client, [
         {"sheet_name": "요청자료", "cell_address": "B3", "field_key": "fund_name"},
         {"sheet_name": "요청자료", "cell_address": "B5", "field_key": "lp_commitment"},
@@ -138,11 +138,11 @@ def test_preview_download_and_history(client):
 
     response = client.post("/api/generate/download", json=choice)
     assert response.status_code == 200
-    assert unquote(response.headers["X-File-Name"]) == "테스트1호펀드_국민연금_2024-12-31_분기 양식.xlsx"
+    assert unquote(response.headers["X-File-Name"]) == "테스트1호펀드_소나무연금기금_2024-12-31_분기 양식.xlsx"
     ws = load_workbook(BytesIO(response.content))["요청자료"]
     assert ws["B5"].value == 600_000_000
     assert ws["B6"].value == 300_000_000
 
     history = client.get("/api/history").json()
     assert len(history) == 1
-    assert history[0]["file_name"] == "테스트1호펀드_국민연금_2024-12-31_분기 양식.xlsx"
+    assert history[0]["file_name"] == "테스트1호펀드_소나무연금기금_2024-12-31_분기 양식.xlsx"

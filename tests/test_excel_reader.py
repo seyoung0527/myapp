@@ -41,18 +41,18 @@ def test_missing_sheet_is_error():
 
 
 def test_unreadable_amount_names_the_cell():
-    flows = DEFAULT_FLOWS[:3] + [(date(2024, 6, 28), "교직원공제회", "분배", "사십")]
+    flows = DEFAULT_FLOWS[:3] + [(date(2024, 6, 28), "은빛공제회", "분배", "사십")]
     result = read(make_fund_workbook(flows=flows))
     assert any("'현금흐름' 시트 D5 칸" in e and "금액" in e for e in result.errors)
 
 
 def test_commitment_sum_mismatch_is_error():
-    result = read(make_fund_workbook(commitments=[("국민연금", 600_000_000), ("교직원공제회", 300_000_000)]))
+    result = read(make_fund_workbook(commitments=[("소나무연금기금", 600_000_000), ("은빛공제회", 300_000_000)]))
     assert any("LP 약정액 합계" in e for e in result.errors)
 
 
 def test_commitment_sum_within_one_won_is_ok():
-    result = read(make_fund_workbook(commitments=[("국민연금", 600_000_000), ("교직원공제회", 399_999_999)]))
+    result = read(make_fund_workbook(commitments=[("소나무연금기금", 600_000_000), ("은빛공제회", 399_999_999)]))
     assert result.errors == []
 
 
@@ -63,7 +63,7 @@ def test_unknown_lp_in_cash_flow_is_error():
 
 
 def test_flow_after_base_date_is_warning():
-    flows = DEFAULT_FLOWS + [(date(2025, 3, 31), "국민연금", "출자", 1000)]
+    flows = DEFAULT_FLOWS + [(date(2025, 3, 31), "소나무연금기금", "출자", 1000)]
     result = read(make_fund_workbook(flows=flows))
     assert result.errors == []
     assert result.fund is not None
@@ -71,7 +71,7 @@ def test_flow_after_base_date_is_warning():
 
 
 def test_wrong_flow_type_is_error():
-    flows = DEFAULT_FLOWS[:3] + [(date(2024, 6, 28), "교직원공제회", "환매", 1000)]
+    flows = DEFAULT_FLOWS[:3] + [(date(2024, 6, 28), "은빛공제회", "환매", 1000)]
     result = read(make_fund_workbook(flows=flows))
     assert any("'현금흐름' 시트 C5 칸" in e for e in result.errors)
 

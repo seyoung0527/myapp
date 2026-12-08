@@ -7,7 +7,7 @@ from app import template_filler as tf
 from tests.conftest import make_template_workbook
 
 VALUES = {
-    "fund_name": "테스트1호펀드", "base_date": date(2024, 12, 31), "lp_name": "국민연금",
+    "fund_name": "테스트1호펀드", "base_date": date(2024, 12, 31), "lp_name": "소나무연금기금",
     "fund_total_commitment": 1000, "fund_contributed": 500, "fund_distributed": 100,
     "fund_nav": 1100, "fund_irr": None, "lp_commitment": 600, "lp_share": 0.6,
     "lp_contributed": 300, "lp_distributed": 60, "lp_nav": 660, "lp_irr": 0.1234,
@@ -54,5 +54,5 @@ def test_validate_mappings():
 
 
 def test_make_file_name_replaces_bad_characters():
-    name = tf.make_file_name("A/B펀드", "국민연금", date(2024, 12, 31), "분기:양식")
-    assert name == "A_B펀드_국민연금_2024-12-31_분기_양식.xlsx"
+    name = tf.make_file_name("A/B펀드", "소나무연금기금", date(2024, 12, 31), "분기:양식")
+    assert name == "A_B펀드_소나무연금기금_2024-12-31_분기_양식.xlsx"
