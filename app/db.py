@@ -1,12 +1,24 @@
 """DB 연결, 테이블 생성, 저장·조회. 표준 sqlite3만 사용한다."""
 
 import json
+import os
 import sqlite3
+import tempfile
 from datetime import date
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_DIR / "data"  # 테스트에서 임시 폴더로 바꿔 쓸 수 있다.
+
+
+def default_data_dir() -> Path:
+    """데이터 폴더. Vercel(서버리스)은 임시 폴더(/tmp)에만 쓸 수 있어 그곳을 쓴다.
+    Vercel의 임시 폴더는 서버가 다시 켜지면 비워지므로 데이터가 오래 남지 않는다."""
+    if os.environ.get("VERCEL"):
+        return Path(tempfile.gettempdir()) / "lp-app-data"
+    return PROJECT_DIR / "data"
+
+
+DATA_DIR = default_data_dir()  # 테스트에서 임시 폴더로 바꿔 쓸 수 있다.
 
 
 def get_db_path() -> Path:
@@ -102,9 +114,13 @@ def get_connection(db_path: Path | None = None) -> sqlite3.Connection:
     """DB에 연결한다. 행을 이름으로 꺼낼 수 있게 하고 외래키 검사를 켠다."""
     db_path = db_path or get_db_path()
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    is_new = not db_path.exists()
     conn = sqlite3.connect(db_path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    if is_new:
+        # 새 DB 파일이면 바로 테이블을 만든다 (Vercel에서 임시 폴더가 비워진 경우 등).
+        conn.executescript(SCHEMA)
     return conn
 
 
